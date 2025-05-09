@@ -4,7 +4,7 @@
 This library provides a interface for creating plugins for SCP: Secret Laboratory servers using the EXILED framework.  
 Key architectural features:
 - **Event-Driven Model** - React to in-game events
-- **Scriptable Logic** - Write plugins in Lua
+- **Scriptable Logic** - Write plugins in MPL
 - **Persistent Storage** - Built-in data saving system
 - **Core Integration** - Access to server base functions
 
