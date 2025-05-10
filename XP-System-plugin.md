@@ -113,7 +113,7 @@ EXILED/
             └── 7777.yml/
                 └── scripts/
                     ├── xp_system.mpl  # Plugin code
-                    └── (Auto-created) 
+                    └── data
                         └── xp_data.yml  # Player levels
 ```
 
