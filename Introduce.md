@@ -20,7 +20,21 @@ saver.set(uid, data)
 saver.delete(uid)
 ```
 
-### 2. Event system
+### 2. Config
+```lua
+type plugin_config
+    ...
+end
+
+config = create plugin_config
+if get_config(plugin, config) is none then
+    config.(...) = ...
+
+    load_config(plugin, config)
+end
+```
+
+### 3. Event system
 ```lua
 function welcome_message_on_verified(player)
    player.broadcast("Welcome!")
@@ -29,7 +43,7 @@ end
 on_verified.subscribe(welcome_message_on_verified)
 ```
 
-### 3. Plugin lifecycle
+### 4. Plugin lifecycle
 
 ```lua
 function welcome_message_on_verified(player)
