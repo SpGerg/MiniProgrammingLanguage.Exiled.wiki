@@ -7,26 +7,38 @@
 saver = create saver
 saver.filepath = get_data_directory(xp_system_plugin)
 ```
+
 ---
 
 ### 2. Plugin Declaration
 ```lua
+config = create xp_system_config
 plugin = xp_system_plugin
 ```
 - Registers plugin with EXILED's core system
 
 ---
 
-### 3. Core Functions
+### 3. Config loader
+```lua
+if get_config(plugin, config) is none then
+    config.level_on_kill = 1
 
-#### 3.1. Level Retrieval
+    load_config(plugin, config)
+end
+```
+---
+
+### 4. Core Functions
+
+#### 4.1. Level Retrieval
 ```lua
 function get_level(player)
     return saver.get(player.get_user_id())
 end
 ```
 
-#### 3.2. Level Update
+#### 4.2. Level Update
 ```lua
 function update_level(player, level)
     saver.set(player.get_user_id(), level)
@@ -36,7 +48,7 @@ end
 1. Saves level to persistent storage  
 2. Updates visual display
 
-#### 3.3. Visual Display
+#### 4.3. Visual Display
 ```lua
 function show_level(player, level)
     player.rank = "Level | " + (string) level
@@ -47,9 +59,9 @@ end
 
 ---
 
-### 4. Event Handlers
+### 5. Event Handlers
 
-#### 4.1. Player Join
+#### 5.1. Player Join
 ```lua
 function set_level_on_verified(player)
     level = saver.get(player.get_user_id())
@@ -63,21 +75,21 @@ function set_level_on_verified(player)
 end
 ```
 
-#### 4.2. Player Death
+#### 5.2. Player Death
 ```lua
 function add_level_on_died(player, attacker)
     if attacker is none then
         return
     end
-    
+
     level = get_level(attacker)
-    update_level(attacker, level + 1)
+    update_level(attacker, level + config.level_on_kill)
 end
 ```
 
-### 5. Lifecycle Management
+### 6. Lifecycle Management
 
-#### 5.1. Plugin Activation
+#### 6.1. Plugin Activation
 ```lua
 function initialize_on_enabled()
     on_verified.subscribe(set_level_on_verified)
@@ -85,7 +97,7 @@ function initialize_on_enabled()
 end
 ```
 
-#### 5.2. Plugin Deactivation
+#### 6.2. Plugin Deactivation
 ```lua
 function deinitialize_on_disabled()
     on_verified.unsubscribe(set_level_on_verified)
@@ -96,7 +108,7 @@ function deinitialize_on_disabled()
 end
 ```
 
-#### 5.3. Event Registration
+#### 6.3. Event Registration
 ```lua
 plugin.on_enabled.subscribe(initialize_on_enabled)
 plugin.on_disabled.subscribe(deinitialize_on_disabled)
@@ -114,16 +126,29 @@ EXILED/
                 └── scripts/
                     ├── xp_system.mpl  # Plugin code
                     └── data
-                        └── xp_data.yml  # Player levels
+                        └── xp_system.data # Player levels
+                    └── config
+                        └── xp_system.config  # Player levels
 ```
 
 ## Total code
 
 ```lua
+type xp_system_config
+    level_on_kill: round_number
+end
+
+config = create xp_system_config
+plugin = xp_system_plugin
+
 saver = create saver
 saver.filepath = get_data_directory(xp_system_plugin)
 
-plugin = xp_system_plugin
+if get_config(plugin, config) is none then
+    config.level_on_kill = 1
+
+    load_config(plugin, config)
+end
 
 function get_level(player)
     return saver.get(player.get_user_id())
@@ -156,7 +181,7 @@ function add_level_on_died(player, attacker)
     end
 
     level = get_level(attacker)
-    update_level(attacker, level + 1)
+    update_level(attacker, level + config.level_on_kill)
 end
 
 function initialize_on_enabled()
