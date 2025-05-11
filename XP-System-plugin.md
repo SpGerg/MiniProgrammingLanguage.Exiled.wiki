@@ -21,6 +21,10 @@ plugin = xp_system_plugin
 
 ### 3. Config loader
 ```lua
+type xp_system_config
+    level_on_kill: round_number
+end
+
 if get_config(plugin, config) is none then
     config.level_on_kill = 1
 
